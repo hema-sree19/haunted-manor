@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G0136 - Haunted Manor</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="game-container">
+
+        <h1>🏚️ HAUNTED MANOR</h1>
+        <p class="subtitle">G0136 | Adventure | Hard</p>
+
+        <div class="hud">
+            <div>LEVEL: <span id="level">1</span></div>
+            <div>SCORE: <span id="score">0</span></div>
+            <div>HEALTH: <span id="health">5</span></div>
+            <div>TIME: <span id="timer">∞</span></div>
+        </div>
+
+        <canvas id="gameCanvas"
+                width="900"
+                height="550"
+                tabindex="0"></canvas>
+
+        <div id="message">
+            Welcome to Haunted Manor!
+        </div>
+
+        <div class="game-buttons">
+            <button id="startBtn">▶ START GAME</button>
+            <button id="restartBtn">↻ RESTART</button>
+        </div>
+
+        <div class="instructions">
+            <h3>HOW TO PLAY</h3>
+            <p>⬆ Arrow Up - Move Up</p>
+            <p>⬇ Arrow Down - Move Down</p>
+            <p>⬅ Arrow Left - Move Left</p>
+            <p>➡ Arrow Right - Move Right</p>
+            <p>E - Investigate Objects</p>
+            <p>Collect all golden objects and escape!</p>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
