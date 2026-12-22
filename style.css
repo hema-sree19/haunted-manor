@@ -6,124 +6,146 @@
 }
 
 body {
-    background: #090810;
-    color: white;
-    font-family: Arial, sans-serif;
-    text-align: center;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     padding: 20px;
+    font-family: Georgia, serif;
+    color: white;
+    background:
+        radial-gradient(circle at top, #39204f, #100c1b 65%, #05040a);
 }
 
 .game-container {
-    width: 100%;
+    width: 95%;
     max-width: 1000px;
-    margin: auto;
-    padding: 20px;
-    background: #171321;
-    border: 2px solid #a47a50;
-    border-radius: 12px;
-    box-shadow: 0 0 30px #57365f;
+    padding: 25px;
+    text-align: center;
+    border: 2px solid #a879bd;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #21152d, #0d0a16);
+    box-shadow:
+        0 0 20px #9b59b655,
+        0 0 55px #5b267755;
 }
 
 h1 {
-    color: #f0c47e;
-    font-size: 32px;
-    letter-spacing: 3px;
-    margin-bottom: 8px;
+    color: #f4d6ff;
+    font-size: 38px;
+    letter-spacing: 5px;
+    text-shadow:
+        0 0 10px #c77dff,
+        0 0 25px #9b59b6;
+    margin-bottom: 15px;
 }
 
 .subtitle {
-    color: #aaa;
+    color: #c9a4e5;
+    letter-spacing: 4px;
     margin-bottom: 20px;
 }
 
 .hud {
     display: flex;
     justify-content: space-around;
+    align-items: center;
     flex-wrap: wrap;
     gap: 12px;
     padding: 15px;
     margin-bottom: 15px;
-    background: #302438;
-    border: 1px solid #a47a50;
-    border-radius: 8px;
+    border: 1px solid #9b59b6;
+    border-radius: 12px;
+    background: #171023;
+    box-shadow: 0 0 15px #9b59b633;
 }
 
-.hud div {
-    color: #f5d69c;
+.hud span {
+    color: #e7d5f5;
+    font-size: 16px;
+}
+
+.hud b {
+    color: #ffd36b;
+    text-shadow: 0 0 8px #ffbf47;
+}
+
+.difficulty {
+    display: inline-block;
+    padding: 8px 22px;
+    margin: 10px;
+    border-radius: 20px;
+    color: #ffb3c1;
+    background: #491b31;
+    border: 1px solid #ff668b;
     font-weight: bold;
+    letter-spacing: 3px;
+    box-shadow: 0 0 12px #ff335544;
 }
 
 canvas {
     display: block;
     width: 100%;
-    height: auto;
-    background: #100e18;
-    border: 3px solid #a47a50;
-    border-radius: 5px;
-    margin: auto;
-    outline: none;
+    max-width: 900px;
+    margin: 15px auto;
+    border: 2px solid #b17acb;
+    border-radius: 12px;
+    background: #171321;
+    box-shadow:
+        0 0 18px #a65bdc66,
+        0 0 35px #6b3c8b44;
 }
 
-#message {
-    color: #ffdc91;
-    min-height: 35px;
-    margin: 15px;
-    font-size: 16px;
-    font-weight: bold;
-}
-
-.game-buttons {
-    margin: 15px;
+.controls {
+    margin: 18px 0;
+    padding: 14px;
+    line-height: 2;
+    border-radius: 10px;
+    background: #191124;
+    color: #d8bde9;
+    font-size: 14px;
 }
 
 button {
-    background: #75452f;
+    padding: 13px 30px;
+    margin: 8px;
+    border: 1px solid #e5b7ff;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #713b91, #3d2058);
     color: white;
-    border: 1px solid #e0b77c;
-    padding: 12px 22px;
-    margin: 5px;
-    border-radius: 7px;
-    cursor: pointer;
     font-size: 15px;
     font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 0 12px #a65bdc66;
+    transition: 0.3s;
 }
 
 button:hover {
-    background: #a26542;
+    transform: translateY(-4px);
+    background: linear-gradient(135deg, #a45ac5, #633580);
+    box-shadow: 0 0 25px #c77dff;
 }
 
-button:active {
-    transform: scale(0.96);
+#message {
+    margin-top: 15px;
+    padding: 12px;
+    color: #ffd98a;
+    font-size: 16px;
+    text-shadow: 0 0 8px #ffbf47;
 }
 
-.instructions {
-    margin-top: 20px;
-    color: #c4b5a5;
-    line-height: 2;
-    background: #241d2c;
-    padding: 15px;
-    border-radius: 8px;
-}
-
-.instructions h3 {
-    color: #e9c58e;
-    margin-bottom: 8px;
-}
-
-@media(max-width: 600px) {
-    body {
-        padding: 5px;
-    }
-
-    .game-container {
-        padding: 8px;
-    }
-
+@media (max-width: 600px) {
     h1 {
-        font-size: 23px;
+        font-size: 25px;
+        letter-spacing: 2px;
     }
 
-    .hud {
+    .hud span {
         font-size: 12px;
+    }
+
+    .controls {
+        font-size: 11px;
     }
 }

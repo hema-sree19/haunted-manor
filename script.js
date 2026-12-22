@@ -11,10 +11,12 @@ const message = document.getElementById("message");
 let level = 1;
 let score = 0;
 let health = 5;
-let time = 120;
+let time = 180;
 
 let running = false;
 let gameOver = false;
+let won = false;
+
 let lastTime = 0;
 let timerAccumulator = 0;
 let invulnerable = 0;
@@ -27,11 +29,12 @@ const player = {
     y: 440,
     w: 28,
     h: 38,
-    speed: 4
+    speed: 4.5
 };
 
 let objects = [];
 let hazards = [];
+let particles = [];
 
 function createLevel() {
 
@@ -41,40 +44,69 @@ function createLevel() {
     if (level === 1) {
 
         objects = [
-            {x: 180, y: 120, found: false, name: "Ancient Book"},
-            {x: 430, y: 370, found: false, name: "Magic Mirror"},
-            {x: 730, y: 130, found: false, name: "Lost Key"}
+            { x: 180, y: 120, found: false, name: "Ancient Book" },
+            { x: 430, y: 370, found: false, name: "Magic Mirror" },
+            { x: 730, y: 130, found: false, name: "Lost Key" }
         ];
 
         hazards = [
-            {x: 330, y: 190, w: 38, h: 38, moving: false},
-            {x: 610, y: 320, w: 38, h: 38, moving: false}
+            {
+                x: 330, y: 190,
+                w: 38, h: 38,
+                moving: false
+            },
+            {
+                x: 610, y: 320,
+                w: 38, h: 38,
+                moving: false
+            }
         ];
 
         time = Infinity;
 
         message.textContent =
-            "LEVEL 1: Investigate all 3 golden objects!";
+            "LEVEL 1: Find all 3 golden objects!";
 
     } else {
 
         objects = [
-            {x: 160, y: 120, found: false, name: "Cursed Book"},
-            {x: 400, y: 400, found: false, name: "Ghost Mirror"},
-            {x: 720, y: 120, found: false, name: "Ancient Key"},
-            {x: 680, y: 380, found: false, name: "Secret Diary"}
+            { x: 160, y: 120, found: false, name: "Cursed Book" },
+            { x: 400, y: 400, found: false, name: "Ghost Mirror" },
+            { x: 720, y: 120, found: false, name: "Ancient Key" },
+            { x: 680, y: 380, found: false, name: "Secret Diary" }
         ];
 
         hazards = [
-            {x: 280, y: 180, w: 40, h: 40, moving: true, vx: 1},
-            {x: 500, y: 260, w: 40, h: 40, moving: true, vx: -1},
-            {x: 700, y: 300, w: 40, h: 40, moving: true, vx: 1}
+            {
+                x: 280, y: 180,
+                w: 40, h: 40,
+                moving: true,
+                vx: 0.55,
+                min: 170,
+                max: 350
+            },
+            {
+                x: 500, y: 260,
+                w: 40, h: 40,
+                moving: true,
+                vx: -0.6,
+                min: 400,
+                max: 600
+            },
+            {
+                x: 700, y: 300,
+                w: 40, h: 40,
+                moving: true,
+                vx: 0.5,
+                min: 620,
+                max: 790
+            }
         ];
 
-        time = 120;
+        time = 180;
 
         message.textContent =
-            "LEVEL 2: Find all 4 objects and avoid ghosts!";
+            "LEVEL 2: Find all 4 objects and escape!";
     }
 
     updateHUD();
@@ -92,17 +124,22 @@ function updateHUD() {
 
 function drawRoom() {
 
-    ctx.fillStyle = "#171321";
+    const gradient = ctx.createLinearGradient(0, 0, 0, 550);
+
+    gradient.addColorStop(0, "#171321");
+    gradient.addColorStop(1, "#302033");
+
+    ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 900, 550);
 
-    // Walls
+    // WALLS
     ctx.fillStyle = "#34263a";
     ctx.fillRect(0, 0, 900, 65);
 
-    ctx.fillStyle = "#72513e";
+    ctx.fillStyle = "#a17a55";
     ctx.fillRect(0, 65, 900, 8);
 
-    // Floor
+    // FLOOR
     ctx.fillStyle = "#45332e";
     ctx.fillRect(0, 500, 900, 50);
 
@@ -112,7 +149,7 @@ function drawRoom() {
         ctx.strokeRect(x, 500, 75, 50);
     }
 
-    // Windows
+    // WINDOWS
     [120, 420, 720].forEach(x => {
 
         ctx.fillStyle = "#171b39";
@@ -123,9 +160,26 @@ function drawRoom() {
         ctx.strokeRect(x, 90, 75, 100);
     });
 
-    // Exit door
+    // MOONLIGHT
+    ctx.fillStyle = "rgba(120,170,255,0.08)";
+    ctx.fillRect(120, 190, 75, 240);
+    ctx.fillRect(420, 190, 75, 240);
+    ctx.fillRect(720, 190, 75, 240);
+
+    // DECORATIONS
+    ctx.fillStyle = "#684b3b";
+    ctx.fillRect(45, 300, 65, 100);
+
+    ctx.fillStyle = "#d8b16b";
+    ctx.fillRect(65, 280, 25, 20);
+
+    // EXIT DOOR
     ctx.fillStyle = "#53331f";
     ctx.fillRect(820, 400, 55, 100);
+
+    ctx.strokeStyle = "#d5a45d";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(820, 400, 55, 100);
 
     ctx.fillStyle = "#e9bc65";
     ctx.font = "18px Arial";
@@ -134,6 +188,13 @@ function drawRoom() {
 
 function drawPlayer() {
 
+    ctx.save();
+
+    // GLOW
+    ctx.shadowColor = "#8ceaff";
+    ctx.shadowBlur = 12;
+
+    // BODY
     ctx.fillStyle = "#d5d1d9";
 
     ctx.fillRect(
@@ -143,14 +204,23 @@ function drawPlayer() {
         player.h
     );
 
+    // FACE
     ctx.fillStyle = "#211b2a";
 
     ctx.fillRect(player.x + 5, player.y + 9, 6, 6);
     ctx.fillRect(player.x + 18, player.y + 9, 6, 6);
 
+    // CLOTHES
     ctx.fillStyle = "#8a607d";
 
-    ctx.fillRect(player.x + 4, player.y + 25, 20, 13);
+    ctx.fillRect(
+        player.x + 4,
+        player.y + 25,
+        20,
+        13
+    );
+
+    ctx.restore();
 }
 
 function drawObjects() {
@@ -159,18 +229,27 @@ function drawObjects() {
 
         if (obj.found) return;
 
-        ctx.fillStyle = "#e8bd63";
+        const pulse = 1 + Math.sin(Date.now() / 200) * 0.12;
 
-        ctx.fillRect(obj.x, obj.y, 32, 32);
+        ctx.save();
+
+        ctx.translate(obj.x + 16, obj.y + 16);
+        ctx.scale(pulse, pulse);
+
+        ctx.shadowColor = "#ffd45c";
+        ctx.shadowBlur = 22;
+
+        ctx.fillStyle = "#e8bd63";
+        ctx.fillRect(-16, -16, 32, 32);
 
         ctx.fillStyle = "#fff2bc";
         ctx.font = "24px Arial";
+        ctx.fillText("★", -12, 9);
 
-        ctx.fillText("★", obj.x + 3, obj.y + 25);
+        ctx.restore();
 
         ctx.font = "13px Arial";
         ctx.fillStyle = "white";
-
         ctx.fillText("FIND", obj.x - 2, obj.y - 8);
     });
 }
@@ -178,6 +257,11 @@ function drawObjects() {
 function drawHazards() {
 
     hazards.forEach(h => {
+
+        ctx.save();
+
+        ctx.shadowColor = "#9eeaff";
+        ctx.shadowBlur = 18;
 
         ctx.fillStyle = "#b4e8ff";
 
@@ -193,10 +277,14 @@ function drawHazards() {
 
         ctx.fill();
 
+        ctx.shadowBlur = 0;
+
         ctx.fillStyle = "#242039";
 
         ctx.fillRect(h.x + 10, h.y + 12, 5, 5);
         ctx.fillRect(h.x + 27, h.y + 12, 5, 5);
+
+        ctx.restore();
     });
 }
 
@@ -210,7 +298,7 @@ function collides(a, b) {
     );
 }
 
-// KEYBOARD MOVEMENT
+// ARROW KEY MOVEMENT
 
 function movePlayer() {
 
@@ -219,13 +307,9 @@ function movePlayer() {
 
     if (keys["arrowleft"]) dx--;
     if (keys["arrowright"]) dx++;
+
     if (keys["arrowup"]) dy--;
     if (keys["arrowdown"]) dy++;
-
-    if (keys["a"]) dx--;
-    if (keys["d"]) dx++;
-    if (keys["w"]) dy--;
-    if (keys["s"]) dy++;
 
     const distance = Math.hypot(dx, dy) || 1;
 
@@ -260,14 +344,14 @@ function investigate() {
         }
     });
 
-    if (nearest && nearestDistance < 110) {
+    if (nearest && nearestDistance < 125) {
 
         nearest.found = true;
 
         score += 100;
 
         message.textContent =
-            "Found " + nearest.name + "! +100 points";
+            "FOUND: " + nearest.name + "! +100 POINTS";
 
         updateHUD();
 
@@ -286,6 +370,7 @@ function checkProgress() {
 
         if (level === 1) {
 
+            score += 300;
             level = 2;
 
             createLevel();
@@ -295,8 +380,11 @@ function checkProgress() {
 
         } else {
 
+            score += 500;
             winGame();
         }
+
+        updateHUD();
     }
 }
 
@@ -310,7 +398,7 @@ function updateHazards(delta) {
 
             h.x += h.vx * delta / 16;
 
-            if (h.x < 80 || h.x + h.w > 820) {
+            if (h.x < h.min || h.x + h.w > h.max) {
                 h.vx *= -1;
             }
         }
@@ -319,13 +407,13 @@ function updateHazards(delta) {
 
             health--;
 
-            invulnerable = 2500;
+            invulnerable = 2200;
 
             player.x = 65;
             player.y = 440;
 
             message.textContent =
-                "Ghost touched you! Health: " + health;
+                "GHOST CAUGHT YOU! Health: " + health;
 
             updateHUD();
 
@@ -342,6 +430,7 @@ function winGame() {
 
     running = false;
     gameOver = true;
+    won = true;
 
     message.textContent =
         "YOU WIN! Haunted Manor completed! Score: " + score;
@@ -351,9 +440,57 @@ function loseGame() {
 
     running = false;
     gameOver = true;
+    won = false;
 
     message.textContent =
-        "GAME OVER! Click RESTART to play again.";
+        "GAME OVER! Click RESTART to try again.";
+}
+
+// OVERLAY
+
+function drawOverlay() {
+
+    ctx.fillStyle = "rgba(0,0,0,0.78)";
+    ctx.fillRect(150, 190, 600, 170);
+
+    ctx.textAlign = "center";
+
+    if (won) {
+
+        ctx.fillStyle = "#7dffbd";
+        ctx.font = "bold 42px Georgia";
+        ctx.fillText("YOU WIN!", 450, 250);
+
+        ctx.fillStyle = "white";
+        ctx.font = "20px Georgia";
+        ctx.fillText(
+            "You escaped the Haunted Manor!",
+            450,
+            290
+        );
+
+        ctx.fillText(
+            "Final Score: " + score,
+            450,
+            325
+        );
+
+    } else if (gameOver) {
+
+        ctx.fillStyle = "#ff637a";
+        ctx.font = "bold 42px Georgia";
+        ctx.fillText("GAME OVER", 450, 250);
+
+        ctx.fillStyle = "white";
+        ctx.font = "20px Georgia";
+        ctx.fillText(
+            "Press R or click Restart",
+            450,
+            300
+        );
+    }
+
+    ctx.textAlign = "left";
 }
 
 // DRAW GAME
@@ -371,6 +508,31 @@ function draw() {
         drawPlayer();
     }
 
+    // GAME TITLE
+    ctx.fillStyle = "#f1d29b";
+    ctx.font = "bold 20px Georgia";
+    ctx.fillText("HAUNTED MANOR", 25, 35);
+
+    ctx.fillStyle = "#ff718c";
+    ctx.font = "bold 15px Arial";
+    ctx.fillText("DIFFICULTY: HARD", 690, 35);
+
+    // FOUND OBJECT COUNT
+    const found = objects.filter(obj => obj.found).length;
+
+    ctx.fillStyle = "white";
+    ctx.font = "16px Arial";
+
+    ctx.fillText(
+        "OBJECTS: " + found + "/" + objects.length,
+        25,
+        95
+    );
+
+    if (gameOver) {
+        drawOverlay();
+    }
+
     if (!running && !gameOver) {
 
         ctx.fillStyle = "rgba(0,0,0,0.7)";
@@ -378,12 +540,22 @@ function draw() {
 
         ctx.fillStyle = "#f1d29b";
         ctx.font = "25px Georgia";
+        ctx.textAlign = "center";
 
-        ctx.fillText("HAUNTED MANOR", 340, 260);
+        ctx.fillText(
+            "HAUNTED MANOR",
+            450,
+            260
+        );
 
         ctx.font = "16px Georgia";
+        ctx.fillText(
+            "Press START GAME",
+            450,
+            290
+        );
 
-        ctx.fillText("Press START GAME", 375, 290);
+        ctx.textAlign = "left";
     }
 }
 
@@ -431,7 +603,7 @@ function update(timestamp) {
     }
 }
 
-// START AND RESTART
+// START GAME
 
 function startGame() {
 
@@ -444,6 +616,7 @@ function startGame() {
     health = 5;
 
     gameOver = false;
+    won = false;
     running = true;
 
     lastTime = 0;
@@ -456,8 +629,6 @@ function startGame() {
 
     createLevel();
     updateHUD();
-
-    canvas.focus();
 
     animationId = requestAnimationFrame(update);
 }
@@ -476,16 +647,15 @@ document.addEventListener("keydown", function(e) {
     ].includes(key)) {
 
         e.preventDefault();
-
-        keys[key] = true;
-    }
-
-    if (["w", "a", "s", "d"].includes(key)) {
         keys[key] = true;
     }
 
     if (key === "e" && !e.repeat) {
         investigate();
+    }
+
+    if (key === "r" && !e.repeat) {
+        startGame();
     }
 });
 
@@ -501,7 +671,7 @@ window.addEventListener("blur", function() {
     });
 });
 
-// BUTTON EVENTS
+// BUTTONS
 
 document.getElementById("startBtn")
     .addEventListener("click", startGame);
